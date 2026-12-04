@@ -3,6 +3,16 @@ entries:
   aigent-cluster:
   - apiVersion: v2
     appVersion: v1.4.19
+    created: "2026-12-04T22:09:28.799664787Z"
+    description: ControlTheory AIgent Cluster - captures k8s events
+    digest: f44b49a5176276c766cbb98ff651f37aab7f507cf29c5467abd2304277519604
+    name: aigent-cluster
+    type: application
+    urls:
+    - https://github.com/control-theory/helm-charts/releases/download/aigent-cluster-0.5.1/aigent-cluster-0.5.1.tgz
+    version: 0.5.1
+  - apiVersion: v2
+    appVersion: v1.4.19
     created: "2026-12-04T22:03:36.142230075Z"
     description: ControlTheory AIgent Cluster - captures k8s events
     digest: d84d118e31fb81090d6cb88007fa587db54a02fd4343de2f5dbded41d232770a
@@ -732,6 +742,16 @@ entries:
     - https://github.com/control-theory/helm-charts/releases/download/aigent-cluster-0.2.1/aigent-cluster-0.2.1.tgz
     version: 0.2.1
   aigent-ds:
+  - apiVersion: v2
+    appVersion: v1.4.19
+    created: "2026-12-04T22:09:28.988117134Z"
+    description: ControlTheory AIgent DaemonSet - AI-powered log aggregation per node
+    digest: 7338f2b3581d3444263592308e0e6819e7ea9f42c8454f32fb18d5812e096426
+    name: aigent-ds
+    type: application
+    urls:
+    - https://github.com/control-theory/helm-charts/releases/download/aigent-ds-0.5.1/aigent-ds-0.5.1.tgz
+    version: 0.5.1
   - apiVersion: v2
     appVersion: v1.4.19
     created: "2026-12-04T22:03:36.345101248Z"
@@ -1532,4 +1552,4 @@ entries:
     urls:
     - https://github.com/control-theory/helm-charts/releases/download/aigent-ds-0.1.6/aigent-ds-0.1.6.tgz
     version: 0.1.6
-generated: "2026-12-04T22:03:36.346299365Z"
+generated: "2026-12-04T22:09:28.98901315Z"
