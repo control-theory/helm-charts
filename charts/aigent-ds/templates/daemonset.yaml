@@ -1,3 +1,5 @@
+{{- /* On unless set false: a release upgraded from 0.5.0 with --reuse-values has no hostMetrics block. */}}
+{{- $hostMetrics := dig "enabled" true (.Values.hostMetrics | default dict) }}
 ---
 apiVersion: apps/v1
 kind: DaemonSet
@@ -95,7 +97,7 @@ spec:
         env:
           - name: AGENT_TYPE
             value: "aigent"
-{{- if .Values.hostMetrics.enabled }}
+{{- if $hostMetrics }}
           # Where the node's root is mounted. The served hostmetrics receiver
           # reads root_path from it; unset, it reads the pod's own view.
           - name: CT_HOSTFS_ROOT
@@ -173,7 +175,7 @@ spec:
         - name: varlog
           mountPath: /var/log
           readOnly: true
-{{- if .Values.hostMetrics.enabled }}
+{{- if $hostMetrics }}
         # The node's root for the hostmetrics receiver (root_path, from
         # CT_HOSTFS_ROOT), read-only. HostToContainer so mounts made on the
         # node after the pod started are seen too.
@@ -213,7 +215,7 @@ spec:
       - name: varlog
         hostPath:
           path: /var/log
-{{- if .Values.hostMetrics.enabled }}
+{{- if $hostMetrics }}
       - name: hostfs
         hostPath:
           path: /

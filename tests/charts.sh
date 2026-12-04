@@ -125,6 +125,12 @@ expect_contains "aigent-ds: hostMetrics volume is the node root" "$ds" \
 expect_contains "aigent-ds: hostMetrics sets CT_HOSTFS_ROOT" "$ds" \
 "          - name: CT_HOSTFS_ROOT
             value: /hostfs"
+# A 0.5.0 release upgraded with --reuse-values has no hostMetrics block: it
+# must render (not nil-pointer the upgrade) and get the default, on.
+expect_contains "aigent-ds: no hostMetrics block (--reuse-values from 0.5.0) still mounts" \
+  "$(render aigent-ds daemonset.yaml --set hostMetrics=null 2>&1)" \
+"          - name: CT_HOSTFS_ROOT
+            value: /hostfs"
 ds_nohost=$(render aigent-ds daemonset.yaml --set hostMetrics.enabled=false)
 expect_absent "aigent-ds: hostMetrics.enabled=false mounts nothing" "$ds_nohost" "hostfs"
 expect_absent "aigent-ds: hostMetrics.enabled=false sets no CT_HOSTFS_ROOT" "$ds_nohost" "CT_HOSTFS_ROOT"
