@@ -112,6 +112,23 @@ expect_contains "aigent-ds: Service internalTrafficPolicy is Local" "$svc" \
 expect_contains "aigent-ds: Service internalTrafficPolicy is Local with remoteWrite" "$svc_rw" \
   "  internalTrafficPolicy: Local"
 
+# Host metrics: on by default, the node's root read-only at /hostfs and
+# CT_HOSTFS_ROOT naming it; off, neither.
+expect_contains "aigent-ds: hostMetrics mounts the node root read-only" "$ds" \
+"        - name: hostfs
+          mountPath: /hostfs
+          readOnly: true"
+expect_contains "aigent-ds: hostMetrics volume is the node root" "$ds" \
+"      - name: hostfs
+        hostPath:
+          path: /"
+expect_contains "aigent-ds: hostMetrics sets CT_HOSTFS_ROOT" "$ds" \
+"          - name: CT_HOSTFS_ROOT
+            value: /hostfs"
+ds_nohost=$(render aigent-ds daemonset.yaml --set hostMetrics.enabled=false)
+expect_absent "aigent-ds: hostMetrics.enabled=false mounts nothing" "$ds_nohost" "hostfs"
+expect_absent "aigent-ds: hostMetrics.enabled=false sets no CT_HOSTFS_ROOT" "$ds_nohost" "CT_HOSTFS_ROOT"
+
 # --- aigent-cluster --------------------------------------------------------
 
 golden=$(cat tests/golden/aigent-cluster-clusterrole-rules.yaml)

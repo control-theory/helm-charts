@@ -74,5 +74,15 @@ promMetrics:
   enabled: false
   remoteWritePort: 9090
 
+# Host metrics: the node's CPU, memory, load, filesystems, disks and network,
+# collected by the agent's hostmetrics receiver whatever promMetrics says. On
+# (the default), the host's root is mounted read-only at /hostfs and
+# CT_HOSTFS_ROOT points the receiver at it. Off, the agent still collects, but
+# filesystems are the pod's own rather than the node's. Network is the pod's
+# either way (/proc/net follows the reader's network namespace). Turn it off
+# only where policy refuses a hostPath of / (Pod Security "restricted").
+hostMetrics:
+  enabled: true
+
 hostPort:
   enabled: false  # Set true to expose ports on node (for node-level telemetry collection)
