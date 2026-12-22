@@ -39,38 +39,17 @@ spec:
       tolerations:
         {{- toYaml .Values.tolerations | nindent 8 }}
 {{- end }}
-{{- if .Values.state.hostPath.enabled }}
-      # The node keeps the state across pods, and across uninstalls too. A
-      # reinstall gets a new instance_uid (the agentid ConfigMap goes with the
-      # release), so state another install left is cleared here: resumed weeks
-      # later, it would read every log on the node from the start. Upgrades
-      # keep the uid, and so the offsets.
-      initContainers:
-      - name: state-owner
-        image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
-        imagePullPolicy: "{{ .Values.image.pullPolicy }}"
-        command:
-          - sh
-          - -c
-          - |
-            if [ "$(cat /state/.owner 2>/dev/null)" != "$AGENT_BASE_ID" ]; then
-              rm -rf /state/* /state/.[!.]*
-              printf '%s' "$AGENT_BASE_ID" > /state/.owner
-            fi
-        env:
-          - name: AGENT_BASE_ID
-            valueFrom:
-              configMapKeyRef:
-                name: {{ .Release.Name }}-agentid
-                key: instance_uid
-        volumeMounts:
-        - name: state
-          mountPath: /state
-{{- end }}
       containers:
       - name: {{ .Release.Name }}
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
         imagePullPolicy: "{{ .Values.image.pullPolicy }}"
+        # Root, with nothing else: the node's pod logs and the state directory
+        # are readable and writable by root only.
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: ["ALL"]
 {{- if and .Values.resources .Values.resources.enabled }}
         resources:
 {{- if or .Values.resources.cpu.request .Values.resources.memory.request }}
@@ -100,6 +79,15 @@ spec:
               configMapKeyRef:
                 name: {{ .Release.Name }}-agentid
                 key: instance_uid
+{{- if .Values.state.hostPath.enabled }}
+          # The node keeps the state across pods, and across uninstalls too. A
+          # reinstall gets a new instance_uid (the agentid ConfigMap goes with
+          # the release), so the agent clears state another install left here
+          # before it starts: resumed weeks later, it would read every log on
+          # the node from the start. Upgrades keep the uid, and so the offsets.
+          - name: AIGENT_STATE_DIR
+            value: /tmp/aigent
+{{- end }}
           - name: K8S_NODE_NAME
             valueFrom:
               fieldRef:
