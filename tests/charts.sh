@@ -117,7 +117,9 @@ expect_absent "aigent-ds: no command override" "$ds" "command:"
 hardened="          allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
           capabilities:
-            drop: [\"ALL\"]"
+            drop: [\"ALL\"]
+          seccompProfile:
+            type: RuntimeDefault"
 expect_contains "aigent-ds: locked-down securityContext" "$ds" "$hardened"
 expect_contains "aigent-ds: the agent claims the state directory" "$ds" \
 "          - name: AIGENT_STATE_DIR

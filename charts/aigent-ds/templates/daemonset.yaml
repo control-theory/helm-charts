@@ -43,13 +43,18 @@ spec:
       - name: {{ .Release.Name }}
         image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
         imagePullPolicy: "{{ .Values.image.pullPolicy }}"
-        # Root, with nothing else: the node's pod logs and the state directory
-        # are readable and writable by root only.
+        # Root, with nothing else: the kubelet and the container runtime create
+        # the node's pod logs, and the agent its state, as root-only files.
+        # Without capabilities root obeys file modes like any other user, so a
+        # node whose logs root does not own shows "permission denied" from
+        # filelog in the agent's log.
         securityContext:
           allowPrivilegeEscalation: false
           readOnlyRootFilesystem: true
           capabilities:
             drop: ["ALL"]
+          seccompProfile:
+            type: RuntimeDefault
 {{- if and .Values.resources .Values.resources.enabled }}
         resources:
 {{- if or .Values.resources.cpu.request .Values.resources.memory.request }}

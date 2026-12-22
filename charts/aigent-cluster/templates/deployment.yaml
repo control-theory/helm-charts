@@ -59,6 +59,8 @@ spec:
           readOnlyRootFilesystem: true
           capabilities:
             drop: ["ALL"]
+          seccompProfile:
+            type: RuntimeDefault
 {{- if and .Values.resources .Values.resources.enabled }}
         resources:
 {{- if or .Values.resources.cpu.request .Values.resources.memory.request }}
