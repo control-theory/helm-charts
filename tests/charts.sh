@@ -112,6 +112,21 @@ expect_contains "aigent-ds: Service internalTrafficPolicy is Local" "$svc" \
 expect_contains "aigent-ds: Service internalTrafficPolicy is Local with remoteWrite" "$svc_rw" \
   "  internalTrafficPolicy: Local"
 
+# The aigent image has no shell (docs#1801): nothing may run one from it.
+expect_absent "aigent-ds: no command override" "$ds" "command:"
+hardened="          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop: [\"ALL\"]
+          seccompProfile:
+            type: RuntimeDefault"
+expect_contains "aigent-ds: locked-down securityContext" "$ds" "$hardened"
+expect_contains "aigent-ds: the agent claims the state directory" "$ds" \
+"          - name: AIGENT_STATE_DIR
+            value: /tmp/aigent"
+expect_absent "aigent-ds: no state directory to claim with hostPath off" \
+  "$(render aigent-ds daemonset.yaml --set state.hostPath.enabled=false)" "AIGENT_STATE_DIR"
+
 # --- aigent-cluster --------------------------------------------------------
 
 golden=$(cat tests/golden/aigent-cluster-clusterrole-rules.yaml)
@@ -128,6 +143,12 @@ expect_equal "aigent-cluster: promMetrics.enabled adds exactly endpoints and end
   - apiGroups: [\"discovery.k8s.io\"]
     resources: [\"endpointslices\"]
     verbs: [\"get\", \"list\", \"watch\"]"
+
+expect_contains "aigent-cluster: non-root, locked-down securityContext" \
+  "$(render aigent-cluster deployment.yaml)" \
+"          runAsNonRoot: true
+          runAsUser: 65532
+$hardened"
 
 # D5: never two cluster agents during a rollout: the old pod stops first. Not
 # type Recreate, which an upgrade from a default-RollingUpdate release can't
